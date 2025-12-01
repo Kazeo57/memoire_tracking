@@ -1,0 +1,193 @@
+
+\addcontentsline{toc}{section}{Introduction}
+\section*{Introduction}
+Ce chapitre présente les résultats des expérimentations menées sur le modèle d'intelligence artificielle développé pour la détection des \gls{hypodensite}s cérébrales liées à l'AVC.  Après avoir détaillé les conditions de sa mise en place, nous exposerons les performances quantitatives obtenues sur l'ensemble des données, illustrerons certains cas types à travers des visualisations, puis proposerons une comparaison avec d'autres méthodes de segmentation classiques.  Enfin, nous discuterons les points forts et les limites du système proposé. 
+
+\section{- Présentation des résultats sur les territoires vasculaires}
+
+Pour entrainer nos modèles, nous avons utilisé deux ensembles d'images distincts. Le premier ensemble, Lot A, contient 264 images. Le deuxième ensemble, Lot B, est plus conséquent avec 384 images. Toutes les images de ces lots ont été préalablement annotées sur les quatre territoires vasculaires, ce qui les rend idéales pour notre analyse. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/annotations.png}
+    \caption{Image annotées}
+    \label{fig:enter-label}
+\end{figure}
+
+\subsection{ Performances globales sur le lot A}
+Les résultats de ces expérimentations sont illustrés ci-dessous.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/comparatif_lotA.jpg}
+    \caption{Comparatif entre le modèle simple et le modèle contenant les couches pré-entrainées sur le lot A}
+    \label{fig:enter-label}
+\end{figure}
+%%Analyses
+Ce graphique compare deux modèles U-Net dans le cadre de la segmentation du cerveau. Il démontre que le modèle Unet avec couches pré-entraînées en orange surpasse de loin le Unet simple en bleu sur toutes les métriques. Plus précisément, le modèle pré-entraîné obtient une perte (Loss) beaucoup plus faible soit $\approx 0.3$ contre $\approx 1.5$ et des scores de performance bien supérieurs, notamment un excellent MeanIOU soit $\approx 0.74$ contre $\approx 0.07$ et une Accuracy très élevée, on parle de $\approx 0.95$ contre $\approx 0.25$. Cette différence spectaculaire met en évidence l'efficacité des couches pré-entrainées, où l'utilisation de poids initialisés à partir d'un entraînement sur un grand jeu de données permet d'atteindre une convergence plus rapide et une qualité de segmentation nettement meilleure par rapport à un entraînement de zéro.
+
+%%Matrice de confusion
+\subsection{Performances globales sur le lot B}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/comparatif_lotB.jpg}
+    \caption{Comparatif entre le modèle simple et les modèle contenant les couches pré-entrainées sur le lot B}
+    \label{fig:enter-label}
+\end{figure}
+Dans ce contexte de segmentation avec un jeu de données de taille accrue, l'analyse des performances révèle un résultat surprenant : le Modèle Simple, en bleu surpasse l'ensemble des architectures pré-entraînées (MobileNetV2, VGG16, ResNet50, EfficientNetB0) sur la métrique la plus critique, le MeanIOU, avec une valeur d'environ 0.84. Bien que le modèle simple présente une Loss légèrement plus élevée ($\approx 0.28$) que les meilleurs modèles pré-entraînés ($\approx 0.14$), sa capacité à délimiter les régions d'intérêt (zones du cerveau) de manière plus précise (IOU) et à conserver une excellente Accuracy ($\approx 0.96$) suggère que l'augmentation de la taille du jeu de données a permis au modèle Simple de développer des caractéristiques spécifiques et pertinentes pour l'imagerie médicale, surpassant l'avantage généraliste initialement conféré par le Transfer Learning (poids ImageNet). Ce résultat indique que, pour cette tâche de segmentation et avec suffisamment de données, l'entraînement de zéro peut être plus efficace.
+Concernant uniquement les modèles pré-entrainés, on observe que la performance varie de manière significative. Le modèle VGG16 (vert) est le plus performant du groupe pré-entraîné, atteignant le MeanIOU le plus élevé ($\approx 0.82$) et la meilleure Accuracy ($\approx 0.96$), tout en ayant la Loss la plus faible ($\approx 0.14$). Il est suivi de près par MobileNetV2 (orange), qui obtient également une bonne performance pour l'IOU ($\approx 0.80$). À l'opposé, les architectures ResNet50 (rouge) et, en particulier, EfficientNetB0 (violet) montrent les performances les moins efficaces, avec des scores de MeanIOU chutant à environ 0.68 pour EfficientNetB0. L'analyse suggère que pour ce jeu de données, les architectures plus profondes comme ResNet50 et les modèles plus récents optimisés pour un plus faible nombre de paramètres comme EfficientNetB0 ne parviennent pas à extraire des caractéristiques aussi pertinentes pour la segmentation cérébrale que le VGG16, qui utilise une structure plus simple et uniforme de couches de convolution empilées, le modèle léger MobileNetV2 maintient quand même une performance compétitive. En conclusion, cela indique que l'architecture VGG16, avec sa profondeur moyenne et sa simplicité de conception, est la mieux adaptée à la tâche de segmentation fine sur ce type de données médicales par rapport aux architectures plus complexes (ResNet) ou ultra-légères (EfficientNet) testées.
+%%TABLE
+
+
+
+\begin{table}[H]
+\centering
+\caption{Performances comparées des différents modèles de segmentation.}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Modèle} & \textbf{Loss} & \textbf{IoU} & \textbf{Accuracy} \\
+\hline
+Modèle de base  & 0.2636 & 0.8436 & 0.9614 \\
+\hline
+Modèle basé sur couche mobilenet  & 0.1518 & 0.7885 & 0.9460 \\
+\hline
+Modèle basé sur couche VGG-16  & 0.1320 & 0.8126 & 0.9545 \\
+\hline
+Modèle basé sur couche Resnet  & 0.2151 & 0.6972 & 0.9133 \\
+\hline
+Modèle basé sur couche efficientnet  & 0.2413 & 0.6750 & 0.9131 \\
+\hline
+\end{tabular}
+\label{tab:performances_modeles}
+\end{table}
+%%%TABLE
+
+\subsection{ Discussion et analyse critique}
+Les résultats obtenus montrent que le modèle proposé est capable de détecter avec un bon niveau de précision les régions sur les scanners cérébraux.  Parmi les points forts, on note , 
+\begin{itemize}
+\item Une bonne généralisation aux cas variés grâce à l'augmentation de données. 
+
+\item Une architecture stable avec peu de sur-apprentissage grâce au callback posé sur le modèle durant l'entrainement. Cet élement a surveillé la valeur de perte de l'ensemble de validation pour stopper l'entrainement lorsqu'il ne remarque aucune variation après cinq "épochs". 
+\end{itemize}
+\subsection{Limites}
+Néanmoins, certaines limites subsistent , tels que, 
+
+\begin{itemize}
+    
+
+ \item La nécessité d'un prétraitement précis pour de bons résultats, en effet sans le redimensionner des images à 128 l'entraînement prend plus de temps et le gradient ne converge pas vite de ce fait. 
+
+ \item l'Interprétabilité eu volet segmentation cérébrale encore confuse. 
+\end{itemize}
+Ainsi se poursuit l'étude en combinant le Chan-Vese. 
+Cette technique nous permet en effet de quand même ajouter une couche d'explicabilité sur l'identification des \gls{hypodensite}s sans avoir recours à des réseaux de neurones pour cette tâche également. 
+\subsection{ Comparaison avec d'autres approches}
+Contrairement au modèle de deep learning Unet, les méthodes traditionnelles telles que le seuillage, la détection des contours et le clustering, la variablité des images ne rend pas ces approches pertinentes pour segmenter les territoires vasculaires aux frontières imaginaires car elles sont basées sur  l'intensité des pixels. 
+
+\section{Présentation du résultat sur les \gls{hypodensite}s}
+Pour cette partie, il faut comprendre que l'\gls{hypodensite} est une masse sombre sur l'image. De ce fait, elle peut être segmenter en utilisant une technique basée sur l'intensité des pixels. C'est ce qui a été fait à travers l'approche du Chan-vese. 
+\subsection{Etapes du Chan-Vese}
+\begin{itemize}
+    \item L'image entière est segmentées et chaque région vasculaire est retrouvée. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{images/brut_seg.png}
+        \caption{Cerveau segmenté}
+        \label{fig:enter-label}
+    \end{figure}
+    
+    \item A partir de cette forme, nous récupérons les coordonnées de chaque région afin d'y extraire individuellement chaque région. 
+    \begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\linewidth]{images/coord_img.png}
+        \caption{Processus de récupération des coordonnées}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\linewidth]{images/dispatch_reg.png}
+            \caption{Dispatching des territoires vasculaires}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption{Comparatif des performances sur le lot B}
+    \label{fig:deux-cote2}
+\end{figure}
+  
+
+%CHAN VESE ---------------------------------
+%\subsection{Etapes du Chan-Vese}
+
+    
+    \item A partir de cette forme, nous récupérons chacune des régions individuellement par leur masque. 
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{images/mask_acm_g.jpg}
+        \caption{Artère cérébrales gauche segmenté}
+        \label{fig:enter-label}
+    \end{figure} 
+
+    \item Grâce à un produit matriciel entre le masque de la région et l'image d'origine, nous parvenons à récupérer les portions de l'image correspondant aux territoires.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{images/part_acm_g.jpg}
+        \caption{Artère cérébrale gauche d'origine}
+        \label{fig:enter-label}
+    \end{figure}
+    
+    \item Par la suite, cette portion est segmentée et chaque région vasculaire est retrouvée. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{images/chan_vese.jpg}
+        \caption{Segmentation par Chan-vese}
+        \label{fig:enter-label}
+    \end{figure}
+    \item Les motifs réguliers introduits après le Chan-vese sont nettoyés en utilisant le remplissage. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{images/segmentation.jpg}
+        \caption{\gls{hypodensite} après remplissage}
+        \label{fig:enter-label}
+    \end{figure}
+    \item Les \gls{hypodensite}s sont labelisées afin d'affiner la localisation de l'\gls{hypodensite} et tirer la masse la plus grosse pour compter comme \gls{hypodensite}. Cette étape est facultative mais sur certaines images, les petites \gls{hypodensite}s détectées ne sont pas forcément celles de l'\gls{avc} mais proviennent des tissus naturels du cerveau.C'est dans ce contexte que cette étape est pertinente afin de filtrer ces petites tâches naturelles.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{images/hypodensity_cv.jpg}
+        \caption{Les \gls{hypodensite}s}
+        \label{fig:enter-label}
+    \end{figure}
+
+    \item Ainsi, on obtient le résultat ci-après, 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{images/final.jpg}
+        \caption{Rendu final de la segmentation de l'AVC Ischémique}
+        \label{fig:enter-label}
+    \end{figure}
+    
+\end{itemize}
+    
+\subsection{Limites et Comparatif}
+Ces observations suggèrent que la méthode du Chan-vese est la meilleure alternative dans notre cas. En effet, elle a permi d'isoler directement les \gls{hypodensite}s sans aucune intervention supplémentaire. Contrairement à cette méthode, le mean Shift ne fait qu'une segmentation naive et nécessite une intervention supplémentaire pour identifier l'\gls{hypodensite} parmi les sous-regions segmentées.
+\section{ Implémentaion du système}
+\subsection{Description}
+Le travail abattu, permet de localiser les \gls{hypodensite}s dans les parties du cerveau humain. Pour l'aide à la prise de décision, nous proposons au médecin, une application web permettant de subdiviser le cerveau en ses régions vasculaires, mais également de segmenter et localiser l'hypodensité. Cette démarche permettra au médecin via une application intuitive de poser rapidement un diagnostic robuste pour dépister l' \gls{avc} ischémique.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{images/app.jpg}
+        \caption{Vue depuis l'application}
+        \label{fig:enter-label}
+    \end{figure}
+Pour avoir ce rendu, une application web basée sur le framework Streamlit a été utilisée.
+\subsection{Technologie}
+\begin{itemize}
+\item Le Back-end est réalisé en python, avec le modèle de segmentation des territoires tournant sur Tensorflow.
+\item La segmentation de l'hypodensité est réalisé grâce au framework scikit-image.
+\item Le Front-end du prototype est réalisé grâce à streamlit.
+\end{itemize}
+
+
+\addcontentsline{toc}{section}{Conclusion}
+\section*{Conclusion}
+Cette étude a permis de présenter les résultats obtenus par les modèles proposés, de les confronter afin évaluer la pertinence des approches choisies.  Les performances atteintes sont globalement satisfaisantes et montrent que l'approche basée sur l'intelligence artificielle constitue une alternative efficace aux méthodes traditionnelles pour la détection automatique des \gls{hypodensite}s cérébrales.  Les limites identifiées ouvrent la voie à de nouvelles pistes d'amélioration, abordées dans la conclusion. 

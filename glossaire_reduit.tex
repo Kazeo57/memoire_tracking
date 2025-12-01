@@ -1,0 +1,45 @@
+
+
+% ---------------------
+% Définition des acronymes
+% ---------------------
+\newacronym{avc}{AVC}{Accident Vasculaire C\'er\'ebral}
+\newacronym{miou}{MIOU}{Mean Intersection over Union}
+\newacronym{aca}{ACA}{Art\`ere C\'er\'ebrale Ant\'erieure}
+\newacronym{acp}{ACP}{Art\`ere C\'er\'ebrale Post\'erieure}
+\newacronym{acm_g}{ACM\_G}{Art\`ere C\'er\'ebrale Moyenne Gauche}
+\newacronym{acm_d}{ACM\_D}{Art\`ere C\'er\'ebrale Moyenne Droite}
+\newacronym{acm}{ACM}{Art\`ere C\'er\'ebrale Moyenne}
+
+% ---------------------
+% Entrées du glossaire
+% ---------------------
+\newglossaryentry{glossaire}{
+    name=Pré-entrainé,
+    description={Etat d'un modèle entrainé sur des données passées et pouvanr être réutilisé avec les mêmes poids pour une nouvelle tâche.}
+}
+
+% Exemple de terme supplémentaire dans le glossaire
+\newglossaryentry{hypodensite}{
+    name=Hypodensit\'e,
+    description={Zone cérébrale de densité plus faible détectée sur les images de scanner.}
+}
+
+\newglossaryentry{mat_conf}{
+    name=Matrice de Confusion,
+    description={Tableau permettant d'évaluer les performances d'un modèle de 
+classification en comparant les classes prédites et les classes réelles.}
+}
+
+% ---------------------
+% Utilisation dans le texte :
+% ---------------------
+% \gls{avc} → affichera "AVC (Accident Vasculaire Cérébral)" la première fois
+% \gls{miou} → affichera "MIOU (Mean Intersection over Union)" la première fois
+% \gls{hypodensite} → affichera "Hypodensité"
+
+% ---------------------
+% Affichage des glossaires à la fin du document
+% ---------------------
+% \printglossary[type=\acronymtype, title=Acronymes]
+% \printglossary[title=Glossaire]

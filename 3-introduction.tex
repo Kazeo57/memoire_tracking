@@ -1,0 +1,38 @@
+\introduction
+\addcontentsline{toc}{section}{Introduction}
+\subsection*{Contexte}
+%%Contexte
+L'intelligence artificielle, plus qu'une discipline, est un outil qui permet d'améliorer la prise de décision dans de nombreux secteurs, dont la santé.
+De ce fait, l'IA peut s'avérer être un outil exceptionnel, aidant le médecin à produire plus rapidement des diagnostics tout en commettant le moins d'erreurs possible.
+C'est dans cette dynamique que s'inscrit l'analyse des images grâce à la vision par ordinateur qui, au-delà de simples prédictions, permet d'extraire des caractéristiques et des facteurs internes utiles à la caractérisation d'une pathologie.
+C'est cette application qui est utilisée dans notre contexte pour prédire les \gls{avc}. 
+
+\subsection*{Problématique}
+%%Problématique
+Chaque année, l'\gls{avc} touche plus de 15 millions de personnes dans le monde. Parmi ces cas, environ 5 millions en meurent et 5 autres restent avec des séquelles lourdes. Au final, près de 75\% des personnes victimes d'un \gls{avc} en gardent de graves conséquences, voire en décèdent. L'\gls{avc} se présente sous deux formes principales que sont l'ischémique (la plus fréquente) et l'hémorragique. Ce qu'il faut comprendre, c'est que plus le diagnostic est posé tôt surtout dans les premières heures, plus les chances de récupération augmentent, et la prise en charge est efficace.
+
+Mais dans la réalité, poser un diagnostic précoce n'est pas si simple. Les symptômes peuvent être vagues, variables d'un patient à l'autre, voire carrément trompeurs. À cela s'ajoutent des contraintes fréquentes dans les services hospitaliers tels que le manque de temps, la  pénurie de personnel qualifié, les équipements limités. Toutes ces conditions rendent le diagnostic difficile à obtenir rapidement dans beaucoup de contextes.C'est là que se pose le vrai problème. Aujourd'hui, les outils cliniques disponibles ne permettent pas d'assurer un diagnostic rapide, standardisé et à moindre coût, en particulier pour les \gls{avc} ischémiques en phase aiguë. Et quand ce diagnostic tarde, c'est toute la chaîne de soins qui est ralentie, et les chances de récupération du patient diminuent.
+
+Dans ce contexte, l'intelligence artificielle représente une solution pertinente. Grâce à ses capacités d'analyse automatique, notamment sur les images médicales comme les scanners cérébraux, elle peut aider les médecins à prendre des décisions plus vite, de manière plus objective et plus cohérente d'un cas à l'autre. Mais pour que ce genre de technologie soit réellement utile sur le terrain, il faut qu'elle soit fiable, basée sur de bonnes données, et qu'elle reste compréhensible dans ses résultats.
+
+C'est dans cette optique que s'inscrit ce travail. L'objectif est de concevoir et d'évaluer un système d'aide au diagnostic automatisé des \gls{avc} ischémiques, en s'appuyant sur des techniques d'intelligence artificielle. L'idée, c'est de détecter directement à partir d'images cérébrales les zones suspectes liées à l'ischémie, et d'apporter aux soignants une aide concrète pour agir vite, avant que les dommages ne deviennent irréversibles.
+
+
+\subsection*{Objectifs}
+%%Objectifs
+L'objectif général de ce travail est de développer un système automatisé capable de détecter l'\gls{hypodensite} sur des images scanner, dans une perspective d'aide au diagnostic précoce de l'\gls{avc}  ischémique. Plus spécifiquement, il faut, identifier les images des coupes axiales comportant les traces d'hypodensités}, annoter et Traiter les images identifiées, concevoir un algorithme permettant de segmenter automatiquement les territoires vasculaires suivants que sont \gls{aca}, \gls{acm_g}, \gls{acm_d}, \gls{acp}, concevoir un algorithme de segmentation de l'\gls{hypodensite} afin de diagnostiquer l'\gls{avc}  ischémique en phase précoce, évaluer les performances.
+
+%%\begin{itemize}
+%%\item identifier les images des coupes axiales comportant les traces d'hypodensités}.
+%%\item annoter et Traiter les images identifiées.
+%%\item concevoir un algorithme permettant de segmenter automatiquement les territoires vasculaires suivants : \gls{aca}, \gls{acm_g}, \gls{acm_d}, \gls{acp}.
+%%\item concevoir un algorithme de segmentation de l'\gls{hypodensite} afin de diagnostiquer l'\gls{avc}  ischémique en phase précoce. 
+%%\item évaluer les performances. 
+%%\end{itemize} %%enumerate
+
+
+\subsection*{Structure du mémoire}
+Ce mémoire est structuré en trois grands chapitres.
+Le premier présente une revue de la littérature sur les \gls{avc}  et les approches d'intelligence artificielle appliquées à leur détection.
+Le deuxième est consacré à la méthodologie qui détaille le processus de collecte et de préparation des données, les choix d'algorithmes, ainsi que les étapes de conception du modèle.
+Enfin, le troisième chapitre expose les résultats des expérimentations, leur interprétation, ainsi qu'une comparaison avec les approches existantes, avant de conclure par une discussion sur les perspectives d'amélioration. 

@@ -1,0 +1,228 @@
+\addcontentsline{toc}{section}{Introduction}
+\section*{Introduction}
+Précédemment nous avons abordé les concepts et méthodes qui sous-entendent la segmentation d'image cérébrale, dans ce chapitre nous détaillerons la méthodologie de notre approche en partant de la collecte et en exposant les différents procédés utilisé pour obtenir nos résultats. 
+\section{- Acquisition et préparation des données}
+%%2. 2 Acquisition et préparation des données
+
+\subsection{Source des données}
+Les données utilisées proviennent d'un scanner Siemens CT SOMATOM EMOTION 16 (modèle 2011). Il s'agit de coupes axiales cérébrales obtenues par tomodensitométrie, réalisées sans injection de produit de contraste. Ces images ont été recueillies dans le cadre des soins cliniques de routine auprès de patients en phase aiguë d'un \gls{avc}. Leur diversité reflète l'hétérogénéité réelle des profils de patients ayant subi une imagerie par scanner après un \gls{avc}. 
+
+
+\subsection{Format et prétraitement}
+%%2. 2. 2 
+
+Les images sont généralement fournies au format JPG sous taille 512x512. Afin de faciliter leur traitement, les étapes suivantes ont été appliquées :
+
+\begin{itemize}
+\item Création d'un projet de type segmentation sémantique sur la plateforme d'annotation Roboflow ;
+\item Chargement de 194 images scanner  pour annotation grâce à l'option "Upload Data" de Roboflow;
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1. 0\linewidth]{images/up_img. jpg}
+    \caption{Chargement des images sur Roboflow}
+    \label{fig:enter-label}
+\end{figure}
+\item Annotation des images en utilisant l'option "Polygon Tool" ,ce qui permet de dessiner la forme souhaitée sur l'image que nous définissons finalement comme une classe ;
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1. 0\linewidth]{images/anno_process. jpg}
+    \caption{Interface d'annotation Roboflow}
+    \label{fig:enter-label}
+\end{figure}
+
+%%%
+\item Redimensionnement des volumes à une taille fixe 128x128 permettant d'accélérer le traitement lors de l'entrainement ;
+
+\item Normalisation des intensités en la divisant par 255 ;
+\end{itemize}
+
+\subsection{Augmentation de données}
+%%2. 2. 3 
+
+Face à la contrainte d'un volume d'exemples restreint, l'implémentation de techniques d'augmentation de données images s'est avérée indispensable. L'augmentation de données est une approche fondamentale en intelligence artificielle. Elle vise à accroître la taille des jeux 
+de données disponibles, tout en garantissant la préservation maximale de la qualité informationnelle 
+des données originales. 
+\begin{itemize}
+
+\item Augmentation par rotation (-15°, 15° et 90°) ;
+\item Ajout de bruit  artificiel. 
+     
+\end{itemize}
+
+
+\section {Choix de l'architecture de segmentation}
+
+\subsection{Motivation du choix}
+
+    Compte tenu de la nature des images et de la nécessité de détecter des formes parfois diffuses, l'approche choisie repose sur l'utilisation d'un réseau de neurones convolutif de type U-Net pour couvrir la  première partie du travail. Ce type d'architecture a démontré de très bonnes performances en segmentation médicale, et est utilisé dans notre contexte pour segmenter les régions cérébrales. Concernant la deuxième partie, c'est-à-dire l'\gls{hypodensite}, l'algorithme de segmentation Chan-Vese basé sur l'intensité des pixels est utilisé. 
+
+
+\subsection{Segmentation en territoire vasculaire }
+ \subsubsection{Architecture du modèle} 
+
+Le U-Net utilisé se compose de deux parties :
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1. 0\linewidth]{images/unet_architecture. jpg}
+    \caption{Architecture Unet (source : \cite{geeks_unet})}
+    \label{fig:enter-label}
+\end{figure}
+
+L'architecture U‑Net repose sur deux structures principales. Il s'agit d'une cheminée d'encodage aussi appelée downsampling et une cheminée de décodage soit upsampling. La partie encodage a pour rôle d'extraire des caractéristiques hiérarchiques de l'image d'entrée à travers plusieurs niveaux de résolution. Concrètement, à chaque étape, l'image passe par deux convolutions 3×3 suivies d'une activation ReLU, ce qui permet d'apprendre des motifs locaux. Ensuite, une couche de max-pooling réduit la taille de l'image, ce qui diminue la résolution spatiale mais augmente la profondeur des canaux d'activation, permettant au réseau de capter des informations plus globales et abstraites. Cette contraction progressive aboutit à une représentation compressée située au centre du réseau. 
+
+Dans la partie décodage, le processus est inversé; on applique des étapes d'upsampling, souvent via des convolutions transposées ou du bilinear upsampling, pour agrandir progressivement les cartes de caractéristiques et retrouver la résolution d'origine. Chaque niveau de décodage est suivi de convolutions et ReLU, comme dans l'encodeur, afin de raffiner les contours et produire une segmentation de plus en plus précise. 
+
+Un élément central du U‑Net est l'utilisation de skip connections. A chaque niveau, les cartes de caractéristiques issues de l'encodeur sont copiées et concaténées avec celles du décodage correspondant. Cette opération permet de préserver les détails fins perdus lors du downsampling, en combinant les informations contextuelles profondes avec les détails spatiaux plus superficiels. 
+
+Enfin, l'architecture se termine par une convolution 1×1, qui transforme les cartes d'activation finales en une carte à N canaux, N étant le nombre de classes. Une fonction softmax (ou sigmoid dans les cas binaires) est ensuite appliquée pour produire une carte de probabilité par pixel, indiquant pour chaque point de l'image à quelle région ou classe il appartient, par exemple dans le cadre de la segmentation de régions cérébrales. 
+
+\begin{figure}[H]
+    \centering
+
+    \begin{minipage}{0. 48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/mod_part1. jpg}
+        \caption*{(a) Partie 1 : Encodeur}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0. 48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/mod_part3. jpg}
+        \caption*{(b) Partie 2 : Décodeur}
+    \end{minipage}
+
+    \caption{Architecture U-Net en deux sous-parties}
+    \label{fig:unet_parts}
+\end{figure}
+
+ \subsubsection{Amélioration}
+ Dans la partie encodage, toutes les couches de convolutions ont été remplacées par des blocs convolutionnels pré-entrainés povenant du modèle Tensorflow mobile-net v2. Ce dernier a été entrainé sur plus de 14 millions d'images provenant du projet "Image-Net". Ce processus vise à accélérer l'extraction de caractéristiques lors de l'entrainement et améliorer les performances du modèle Unet-net de base. En, effet, nous utilisons les couches supérieurs du Modèle de classification Mobile-net V2 , que nous gêlons afin d'en conserver les poids entrainés que nous introduisons dans la partie encodage de notre Unet. Cette opération est communément appelé l'Adapter-based fine-tuning qui consiste à partir des couches pré-entrainées et ajouter de nouvelles couches afin de résoudre un problème spécifique. 
+
+ \subsubsection{ Fonction de coût et optimisation}
+
+La fonction de perte utilisée est l'entropie croisée qui est largement utilisé dans ce type d'exercice. L'optimisation est effectuée via l'algorithme 
+Adam, avec un taux d'apprentissage initial fixé à  1e-5 et un arrêt précoce basé sur la perte de la validation après 5 itérations  sans améliorations. 
+
+
+ \subsubsection{ Environnement et outils technologiques}
+ 
+Le système a été développé en Python, avec les bibliothèques, TensorFlow pour la construction et l'entraînement du modèle, Numpy et Pandas pour le traitement des données puis Matplotlib  pour la visualisation des résultats. L'entraînement du modèle a été effectué sur une machine dotée d'un GPU Tesla T4. 	
+
+
+
+
+ \subsubsection{Protocole d'évaluation}
+
+Une séparation stricte des images comportant effectivement des \gls{hypodensite}s a été faite pour faciliter la suite du travail. Le jeu de données a été divisé en trois parties, 70\% pour l'entraînement, 15\% pour la validation et 15\% pour les tests finaux. 
+
+
+ \subsubsection{Métriques d'évaluation}
+
+Les performances du modèle sont évaluées à l'aide des indicateurs tels que, le \gls{miou}, utile pour évaluer la qualité de la segmentation, la précision et l'entropie croisée. 
+\subsection{Segmentation de l'\gls{hypodensite}}
+\subsubsection{Processus}
+
+
+Le deuxième volet se déroule en différentes étapes. Il s'agit du découpage des régions au vu d'une nouvelle segmentation. Pour ce fait, nous avons la méthode du Chan-vese segmentation. Il a suffi de récupérer chacune des régions et leur appliquer cette technique pour retrouver de potentiels \gls{hypodensite}s. 
+
+
+L'algorithme de segmentation Chan-Vese est un outil puissant pour détecter des objets dans une image, même s'ils n'ont pas de bords nets ou clairement définis. 
+
+Son fonctionnement repose sur un principe itératif . Selon \cite{chan_vese_arxiv}, il utilise ce qu'on appelle des ensembles de niveaux qui vont progressivement s'adapter. L'objectif est de trouver la meilleure frontière autour de l'objet en minimisant une "énergie" calculée à chaque étape. 
+
+Cette énergie se définit comme un compromis entre plusieurs aspects. D'un côté, elle cherche à réduire la variation d'intensité à l'extérieur de l'objet, en essayant de rapprocher les pixels extérieurs d'une intensité moyenne choisie. De l'autre, elle s'assure que les pixels situés à l'intérieur de l'objet restent globalement homogènes autour d'une autre intensité moyenne. Enfin, elle ajoute une contrainte qui pénalise les contours trop longs ou irréguliers, ce qui permet d'obtenir une frontière plus lisse et plus cohérente visuellement. 
+
+
+
+En ajustant continuellement ces ensembles de niveaux pour minimiser cette énergie, l'algorithme Chan-Vese parvient à délimiter l'objet de manière efficace, même dans des situations où les méthodes traditionnelles de détection de bords échoueraient. 
+
+\subsubsection{Utilité}
+
+Le modèle de Chan-Vese est un outil stratégique pour segmenter des images quand les méthodes classiques montrent leurs limites. Il peut extraire des formes sans s'appuyer sur les gradients, ce qui lui permet de détecter des objets peu contrastés ou flous, même si les contours sont faibles ou noyés dans le bruit. Grâce à sa méthode basée sur l'homogénéité d'intensité, il est plus résistant aux variations d'éclairage et aux textures fines. Il gère aussi naturellement les changements topologiques, comme la fusion ou la séparation de régions, ce qui est précieux pour des structures complexes. Moins dépendant d'une bonne initialisation, il s'adapte bien à l'imagerie médicale, l'analyse satellite ou industrielle et facilite l'automatisation et le gain de temps en conditions difficiles. A cet effet, cette méthode apparait comme un atout qui est aujourd'hui très excploité imagerie médicale. 
+C'est à la suite à ce processus de segmentation, que nous parvenons à ressortir l'\gls{hypodensite}. 
+
+%%FORUMULE 
+\subsubsection{Formule de l'Énergie de Chan-Vese}
+
+Le modèle de Chan-Vese minimise la fonction d'énergie suivante :
+\begin{equation}
+E(c_1, c_2, \phi) = \mu \int_{\Omega} |\nabla H(\phi)| \, dxdy + \nu \int_{\Omega} H(\phi) \, dxdy + \lambda_1 \int_{\Omega} |u_0 - c_1|^2 H(\phi) \, dxdy + \lambda_2 \int_{\Omega} |u_0 - c_2|^2 (1 - H(\phi)) \, dxdy
+\end{equation}
+    avec
+\begin{itemize}
+    \item  $E(c_1, c_2, \phi)$ , la fonction d'énergie totale à minimiser. La segmentation est obtenue lorsque cette énergie atteint son minimum. 
+    \item  $u_0(x, y)$ , l'image d'entrée originale en niveaux de gris (intensité des pixels au point $(x, y)$). 
+    \item  $\phi(x, y)$ , la fonction Level Set qui est une fonction signée définie sur le domaine de l'image $\Omega$. Le contour de segmentation est implicitement défini comme l'ensemble des points où $\phi(x, y) = 0$. 
+    \item  $H(\phi)$ , la fonction de Heaviside, qui est définie comme ,
+    \begin{equation}
+    H(\phi) = \begin{cases} 1 & \text{si } \phi \ge 0 \\ 0 & \text{si } \phi < 0 \end{cases}
+    \end{equation}
+    En pratique, pour la régularisation numérique, une version lissée est souvent utilisée :
+    \begin{equation}
+    H_\epsilon(x) = \frac{1}{2} \left(1 + \frac{2}{\pi} \arctan\left(\frac{x}{\epsilon}\right)\right)
+    \end{equation}
+    où $\epsilon$ est un petit paramètre positif. 
+    \item $|\nabla H(\phi)|$ , représente la longueur du contour de segmentation (terme de régularisation de la longueur). $\int_{\Omega} |\nabla H(\phi)| \, dxdy$ est équivalent à la longueur du contour $\{\phi=0\}$. 
+    \item $c_1$ : La moyenne des intensités des pixels à l'intérieur du contour de segmentation (où $\phi \ge 0$). 
+    \item $c_2$ : La moyenne des intensités des pixels à l'extérieur du contour de segmentation (où $\phi < 0$). 
+    \item $\mu \ge 0$ : Un coefficient de pondération pour le terme de longueur du contour. Il contrôle la régularité du contour. Une valeur plus élevée favorise des contours plus lisses. 
+    \item $\nu \ge 0$ : Un coefficient de pondération pour le terme d'aire (ou de pénalité de région). Il contrôle la tendance du contour à envelopper ou à rétrécir. 
+    \item $\lambda_1 > 0$ : Un coefficient de pondération pour la distance aux moyennes d'intensité à l'intérieur du contour. Il pénalise les pixels à l'intérieur qui ne sont pas proches de $c_1$. 
+    \item $\lambda_2 > 0$ : Un coefficient de pondération pour la distance aux moyennes d'intensité à l'extérieur du contour. Il pénalise les pixels à l'extérieur qui ne sont pas proches de $c_2$. 
+    \item $\Omega$ : Le domaine de l'image. 
+\end{itemize}
+
+%%Remarque sur les termes 
+
+\subsubsection{Algorithme du Processus de Chan-Vese}
+
+Le processus de segmentation de Chan-Vese est une approche itérative qui minimise la fonction d'énergie par descente de gradient, en alternant les mises à jour de $\phi$, $c_1$ et $c_2$. 
+
+
+\begin{enumerate}
+    \item \textbf{Initialisation :}
+    \begin{itemize}
+        \item Initialiser la fonction Level Set $\phi(x, y)$, souvent comme une fonction signée définissant un cercle ou un rectangle au centre de l'image. Les valeurs positives sont à l'intérieur du contour initial, les négatives à l'extérieur. 
+        \item Définir les paramètres $\mu, \nu, \lambda_1, \lambda_2$ et le pas de temps $\Delta t$ pour l'itération. 
+    \end{itemize}
+
+    \item \textbf{Itérations (jusqu'à convergence) :}
+  
+    \begin{itemize}
+        \item À chaque étape du processus, on fixe ϕ et l'on calcule les valeurs optimales de c1 et c2 qui minimisent l'énergie. Ces valeurs représentent les moyennes des intensités des pixels situés à l'intérieur et à l'extérieur de la région définie par la courbe. 
+        \begin{equation}
+        c_1 = \frac{\int_{\Omega} u_0(x, y) H(\phi) \, dxdy}{\int_{\Omega} H(\phi) \, dxdy}
+        $$
+        $$
+        \end{equation}
+        \begin{equation}
+        c_2 = \frac{\int_{\Omega} u_0(x, y) (1 - H(\phi)) \, dxdy}{\int_{\Omega} (1 - H(\phi)) \, dxdy}
+        \end{equation}
+        \item La fonction Level Set ϕ est mise à jour en maintenant c1 et c2 constants, puis en suivant la descente du gradient de l'énergie. L'évolution de ϕ est déterminée à partir de la dérivée de la fonction de Dirac, appliquée aux points localisés sur le contour. 
+        \begin{equation}
+        \frac{\partial \phi}{\partial t} = \delta_\epsilon(\phi) \left[ \mu \text{div}\left(\frac{\nabla \phi}{|\nabla \phi|}\right) - \nu - \lambda_1 (u_0 - c_1)^2 + \lambda_2 (u_0 - c_2)^2 \right]
+        \end{equation}
+        \begin{equation}
+        où $\delta_\epsilon(\phi)$ est une version lissée de la fonction de Dirac, souvent définie comme :
+        \begin{equation}
+        \delta_\epsilon(x) = \frac{1}{\pi} \frac{\epsilon}{x^2 + \epsilon^2}
+        \end{equation}
+        Cette équation est résolue numériquement à l'aide d'un schéma aux différences finies, avec un pas de temps $\Delta t$. 
+        \item Périodiquement, la fonction $\phi$ peut être ré-initialisée pour maintenir sa propriété de fonction de distance signée. Cela aide à maintenir la stabilité numérique et la précision. 
+    \end{itemize}
+
+    \item \textbf{Critère de Convergence :}
+    Les itérations continuent jusqu'à ce que :
+    \begin{itemize}
+        \item Le changement de $\phi$ entre les itérations soit inférieur à un petit seuil. 
+        \item Le nombre maximal d'itérations soit atteint. 
+    \end{itemize}
+
+    \item \textbf{Résultat Final :}
+    Le contour de segmentation final est obtenu par l'ensemble des points où la fonction Level Set finale $\phi(x, y)$ est égale à zéro. La région segmentée est généralement définie par $\phi(x, y) \ge 0$. 
+\end{enumerate}
+
+
+\addcontentsline{toc}{section}{Conclusion}
+\section*{Conclusion}
+Ce chapitre a présenté l'ensemble de la méthodologie suivie pour développer un système d'IA destiné à détecter les \gls{hypodensite}s cérébrales associées aux \gls{avc}. À partir de données médicales prétraitées, un modèle de type U-Net a été conçu, entraîné et évalué et ses résultats utlisés pour introduire un Chan-Vese permettant de retrouver l'\gls{hypodensite}. Le chapitre suivant présentera les résultats expérimentaux obtenus, ainsi que leur analyse comparative avec les méthodes existantes. 

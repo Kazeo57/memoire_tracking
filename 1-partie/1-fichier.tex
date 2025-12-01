@@ -1,0 +1,178 @@
+\addcontentsline{toc}{section}{Introduction}
+\section*{Introduction}
+L'intégration de l'intelligence artificielle dans le secteur de la santé est marquée par une croissance exponentielle, en particulier pour l'optimisation du traitement et de l'analyse d'images à des fins diagnostiques. Au cœur de cette avancée se trouve la vision par ordinateur, une discipline de l'IA dédiée à l'analyse et l'interprétation des données visuelles. Dans ce contexte, la segmentation d'image se distingue comme une technique d'une utilité prépondérante. Son application s'est avérée cruciale pour la délimitation des différentes régions cérébrales, ainsi que pour l'identification d'\gls{hypodensite}s, indicateurs 
+cruciaux dans le diagnostic médical de l'AVC.
+\section{- Clarification conceptuelle sur l'\gls{avc} Ischémique}
+
+
+%%\section{-}
+\subsection{Accident vasculaire cérébral}
+L'\gls{avc} survient lorsque la circulation sanguine vers le cerveau ou dans le cerveau est interrompue par l'obstruction ou la rupture d'un vaisseau sanguin, entrainant une lésion cérébrale. D'après le \cite{clarification_avc} , dans  le cas de l'\gls{avc} ischémique, l'artère est bouchée par un caillot de sang, soit dans une artère rétrécie avec rupture de plaque riche en cholestérol (athérosclérose), soit provenant d'un autre endroit et venant obstruer l'artère, il s'agit alors d'une embolie cérébrale, c'est le cas d'\gls{avc} le plus courant. 
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\linewidth]{images/hemoragic.jpg}
+        \caption{l'AVC hémoragique}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\linewidth]{images/ischemic.jpg}
+            \caption{l'AVC ischémique}
+        \label{fig:sub2}
+    \end{subfigure}
+        \caption{Les différents types d'AVC}
+    \label{fig:deux-cote2}
+\end{figure}
+
+
+\subsection{Imagerie médicale}
+
+L'\gls{hypodensite} est une région de l'image (notamment dans un scanner cérébral) où la densité est plus faible que celle des tissus environnants. Sur un scanner, elle se manifeste par des zones plus sombres, souvent indicatives d'un infarctus cérébral ou d'un œdème. La détection précoce de ces \gls{hypodensite}s permet une évaluation rapide de la sévérité de l'\gls{avc} car ce sont ces zones qui définissent l'\gls{avc} ischémique.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/hypo_view.jpg}
+    \caption{l'Hypodensité}
+    \label{fig:enter-label}
+\end{figure}
+
+\subsection{Segmentation d'image}
+D'après \cite{IBM_image_segmentation}, la segmentation d'image est une technique de vision par ordinateur qui divise une image numérique en groupes de pixels distincts (segments d'image) afin de faciliter la détection d'objets et les tâches connexes. Dans le contexte des images médicales, elle permet d'isoler des structures anatomiques ou pathologiques (comme les ventricules, les tissus corticaux, ou les lésions). Une bonne segmentation est une condition préalable pour détecter de manière fiable une \gls{hypodensite} liée à un \gls{avc}. 
+
+\subsection{Régions cérébrales d'intérêt}
+Les principales régions à segmenter dans le cas d'un \gls{avc} sont les hémisphères cérébraux, autremet dit l'\gls{aca}, l'\gls{acm_g} et \gls{acm_d} et enfin l'\gls{acp}. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/territoire.jpg}
+    \caption{Territoires vasculaires (source : \cite{image_territoire})}
+    \label{fig:enter-label}
+\end{figure}
+Les régions colorées sur l'image constituent les différents territoires vasculaires. Celles marquées en bleu sont les \gls{acm}. L'\gls{acm_g} pour l'artère cérébrale gauche correspond au côté droit du lecteur tandis que l'\gls{acm_d} pour le côté droit correspond au côté gauche de l'utilisateur. La couleur rouge montre l'artère cérébrale antérieure, l'\gls{aca} et enfin la couleur jaune, l'artère cérébrale postérieure \gls{acp}. 
+
+
+\section{- Les approches classiques de segmentation}
+
+\subsection{Méthodes basées sur le seuillage} 
+
+ Le seuillage d'image est une technique qui simplifie une image en niveaux de gris en une image binaire en classant chaque valeur de pixel comme noire ou blanche en fonction de son niveau d'intensité ou de son niveau de gris par rapport à la valeur de seuil. Pour y parvenir en pratique, nous filtrons les pixels en fonction d'un seuil. 
+
+\begin{algorithm}
+\caption{Formule de seuillage}
+img>t   ou img<t 
+\end{algorithm}
+Avec t le seuil et img l'image en tableau 2d de pixels. 
+
+\subsection{Méthodes de segmentation par régions}
+
+La segmentation par région regroupe des techniques permettant de réunir des pixels similaires sur une image afin d'y former des groupes de pixels. Pour cette technique, le choix du pixel de départ est crucial. Les pixels qui ont des similarités suivant des critères comme celui de la connectivité 8 se mette en groupe et ceux qui ne suivent pas le critère de similarité choisi, finissent dans un autre groupe. 
+
+\begin{algorithm}[noend][H]
+    \caption{Algorithme de Détection des Composantes Connexes}
+    \label{alg:composantes_connexes}
+    \begin{algorithmic}[1]
+        \Require Image binaire $I$ (pixels 0 ou 1)
+        \Require Type de connexité $C \in \{4, 8\}$
+        \Ensure Image labellisée $L$ (chaque composante a une étiquette unique)
+        
+        \State Initialiser une image $L$ de la même taille que $I$ avec des zéros. 
+        \State Initialiser $\text{currentLabel} \gets 1$. 
+        
+        \For{$x$ de $0$ à $\text{largeur}(I)-1$}
+            \For{$y$ de $0$ à $\text{hauteur}(I)-1$}
+                \If{$I[x, y] = 1$ et $L[x, y] = 0$} \Comment{Pixel actif et non visité}
+                    \State Créer une file (ou pile) $Q$ et y ajouter $(x, y)$. 
+                    \State $L[x, y] \gets \text{currentLabel}$. 
+                    
+                    \While{$Q$ n'est pas vide}
+                        \State $(px, py) \gets$ Retirer un pixel de $Q$. 
+                        
+                        \For{chaque voisin $(nx, ny)$ de $(px, py)$ selon la connexité $C$}
+                            \If{$(nx, ny)$ est dans les limites de l'image}
+                                \If{$I[nx, ny] = 1$ et $L[nx, ny] = 0$} \Comment{Voisin actif et non visité}
+                                    \State $L[nx, ny] \gets \text{currentLabel}$. 
+                                    \State Ajouter $(nx, ny)$ à $Q$. 
+                                EndIf
+                            EndIf
+                        EndFor
+                    EndWhile
+                    \State $\text{currentLabel} \gets \text{currentLabel} + 1$. 
+                EndIf
+            EndFor
+        EndFor
+        
+        \State \Return $L$
+    \end{algorithmic}
+\end{algorithm}
+
+ \subsection{Méthodes par contours actifs (snakes)}
+
+%La segmentation par contours est une vieille technique de %vision par ordinateur exploitant les différences brutales %entre deux régions afin d'y mettre des frontières appelées %contours. Entre autres, il s'agit des opérations tels que le %filtre de Sobel et le filtre de Canny qui permettent %d'avoir de tels résultats. 
+En traitement d'image et en vision par ordinateur, on appelle détection de contours les procédés permettant de repérer les points d'une image matricielle qui correspondent à un changement brutal de l'intensité lumineuse. Ces changements de propriétés de l'image numérique indiquent en général des éléments importants de structure dans l'objet représenté. Ces éléments incluent des discontinuités dans la profondeur, dans l'orientation d'une surface, dans les propriétés d'un matériau et dans l'éclairage d'une scène. 
+
+La détection des contours dans une image réduit de manière significative la quantité de données en conservant des informations qu'on peut juger plus pertinentes. Il existe un grand nombre de méthodes de détection des contours de l'image mais la plupart d'entre elles peuvent être regroupées en deux catégories. La première recherche les extremums de la dérivée première, en général les maximums locaux de l'intensité du gradient. La seconde recherche les annulations de la dérivée seconde, en général les annulations du laplacien ou d'une expression différentielle non linéaire. 
+
+
+
+
+
+\section{- L'intelligence artificielle pour la segmentation cérébrale}
+%%1. 4
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/ml_dl.png}
+    \caption{Machine Learning-Deep Learning (source: \cite{clari_ml})}
+    
+    \label{fig:enter-label}
+\end{figure}
+
+\subsection{Apprentissage automatique (Machine Learning)}
+Selon \cite{clari_ml}, c'est une branche de l'intelligence artificielle, qui vise à faire apprendre au machine afin d'effectuer des prédiction. Les algorithmes sont entrainés à découvrir des relations internes entre les données, afin de faire de meilleurs prévisions. 
+
+Les techniques de machine learning supervisé, telles que les SVM (Support Vector Machines) ou les forêts aléatoires, ont été utilisées pour la classification des pixels ou des voxels en fonction de leurs caractéristiques (intensité, texture, voisinage). Ces méthodes nécessitent un ensemble d'entraînement annoté, souvent limité en imagerie médicale. 
+
+
+\subsection{Apprentissage profond (Deep Learning)}
+C'est un type de Machine Learning visant à immiter le cerveau humain lors de la prise de décision. Dans ce contexte, les données sont généralemet plus vastes à traiter et plus complexes. 
+Le deep learning a révolutionné la segmentation médicale. Les architectures comme les réseaux convolutifs (CNN) ou les U-Net permettent d'apprendre automatiquement des représentations hiérarchiques des images. Ces modèles ont montré d'excellentes performances sur des bases de données annotées, notamment pour la segmentation de lésions ischémiques. 
+
+\subsection{Limites et défis actuels}
+\subsubsection{Chris Foulonr} 
+
+Chris Foulonr et ses collègues ont développé un modèle Vision Transformer pour segmenter automatiquement les lésions ischémiques sur des images DWI. En s'appuyant sur 3563 annotations issues de plusieurs centres, ils ont optimisé leur architecture pour surmonter les artefacts, la variabilité morphologique et les différences de scanners. Leur innovation tient aussi à un cadre d'évaluation complet évaluant la précision anatomique, l'équité entre sous-groupes, la robustesse instrumentale et la généralisabilité, plutôt que de se contenter de moyennes globales. Leurs résultats sont à la pointe, mais le modèle nécessite encore d'énormes ressources (données annotées, puissance de calcul) et attend une validation en conditions cliniques externes. 
+
+\subsubsection{Dil-DenseUNet} 
+
+Une autre équipe a proposé l'architecture Transformer Dil‑DenseUNet, qui mêle DenseNet, convolutions dilatées et modules Transformer pour la segmentation des lésions. Testé sur les ensembles SISS 2015 et ISLES 2022, il atteint un Dice moyen autour de 0, 80–0, 81, en améliorant les performances par rapport aux approches existantes. Les auteurs expliquent que leur approche capte à la fois les détails fins et les dépendances globales de l'image. En revanche, la grande complexité du modèle et les défis liés au temps réel peuvent freiner son intégration en pratique clinique. 
+
+\subsubsection{Wafae Abbaoui} 
+
+Wafae Abbaoui, Sara Retal, Soumia Ziti et Brahim El Bhiri ont comparé un modèle ViT‑b16 à VGG‑16 sur 342 IRM marocaines, classifiant les examens en «normal» ou «\gls{avc}». Le transformer atteint 97, 59\% de précision, contre 90\% pour VGG‑16. Ce résultat démontre que les vision transformers sont particulièrement performants, même sur un jeu de données de taille modeste. Toutefois, cette étude reste limitée à la classification binaire, sans segmentation, et n'a pas encore montré sa généralisation à d'autres populations. 
+D'autres travaux portent sur des architectures hybrides combinant CNN (souvent U‑Net) et modules Transformer pour la segmentation de lésions d'\gls{avc}chronique, principalement sur IRM T1 ou DWI. Ces modèles utilisent des stratégies comme l'attention déformable et des techniques d'augmentation de données adaptées, obtenant un Dice d'environ 0, 82, et montrent une bonne généralisation entre datasets (ATLAS 2022, ISLES 2015). L'idée est claire : associer la localisation fine des CNN à la capacité contextuelle des Transformers. Néanmoins, ces modèles restent complexes à déployer et nécessitent une approche plus légère pour s'intégrer aux usages cliniques. 
+Enfin, une revue récente analyse les principales architectures (TransUNet, Swin‑UNet, nnFormer, etc. ), soulignant leurs forces et limites, notamment sur la complexité algorithmique, la lourdeur en calcul et le manque de validation externe. Les auteurs insistent sur la nécessité de renforcer l'intégration dans les flux cliniques en temps réel et de garantir la robustesse face aux données cliniques hétérogènes. 
+
+\paragraph{}
+Malgré les progrès, plusieurs défis persistent : la faible disponibilité de données annotées, les biais liés à la diversité des appareils d'imagerie, la difficulté à interpréter les décisions des modèles profonds, et l'intégration clinique de ces outils. La précision seule ne suffit pas dans le domaine médical, la fiabilité et l'acceptabilité du système sont également critiques. 
+
+\begin{table}[H]
+\centering
+\caption{Aperçu des travaux sur l'AVC en Vision par Ordinateur}
+\begin{tabular}{|p{3cm}|p{4cm}|p{4cm}|p{2cm}|p{2cm}|}
+\hline
+\textbf{Approche} & \textbf{Spécificité} & \textbf{Limites} & \textbf{Auteur} & \textbf{Année} \\
+\hline
+Vision Transformer & Modèle de vision par ordinateur exploitant le méchanisme d'attention des transformers pour segmenter des images en se basant le mouvement des molécules d'eau avec la diffusion pondérée. & Nécessite l'IRM qui est cher pour le Bénin, Besoin de données annotées, Besoin de ressources de calcul élévées & Chris Foulonr \& Al & 2025\\
+\hline
+Dil-DenseUNet & Combine l'architecture de convolution de DenseNet et Transformer pour segmenter les lésions, idéal pour retenir les détails fin lors de la segmentation. & Complexité du modèle, Nécessité de ressources de calcul élevé, Qualité des images & Nesrine Jazzar, Besma Mabrouk, et Ali Douik & 2024 \\
+\hline
+ViT-b16 & Etude visant à comparer les performances d'un modèle de vision transformer nommé ViT-b16 et du modèle  VGG-16 sur la classification binaire de l'état normal de patients marocains & Classification binaire uniquement, absence de preuves de généralisation, ne s'interesse pas à la localisation précise des lésions & Wafae Abbaoui, Sara Retal, Soumia Ziti, Brahim El Bhiri & 2024 \\
+\hline
+
+\end{tabular}
+
+\label{tab:performances}
+\end{table}
+
+\addcontentsline{toc}{section}{Conclusion}
+\section*{Conclusion}
+La segmentation des régions cérébrales à partir d'images scanner est une étape clé dans la détection automatisée des \gls{hypodensite}s liées à l'\gls{avc}. Des méthodes classiques aux approches les plus récentes d'apprentissage profond, les techniques évoluent rapidement, mais doivent encore répondre à des exigences élevées en termes de robustesse, de transparence et de validation clinique. Ce constat justifie pleinement le développement d'un système IA adapté, qui sera présenté dans les chapitres suivants. 
